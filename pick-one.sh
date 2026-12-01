@@ -7,6 +7,7 @@ x=1
 
 suffix=
 csuffix=
+if [[ "$1" == "xai" ]]; then csuffix=".xai"; suffix="xai"; fi
 if [[ "$1" == "svn" ]]; then csuffix=".svn"; suffix="svn"; fi
 if [[ "$1" == "xdos" ]]; then csuffix=".xdos"; suffix="xdos"; fi
 if [[ "$1" == "qemu" ]]; then csuffix=".qemu"; suffix="qemu"; fi

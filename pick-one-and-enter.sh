@@ -5,6 +5,7 @@ pext=
 filesuffix=
 
 if [[ "$1" == "x" ]]; then what=x; pext=""; filesuffix=""; fi
+if [[ "$1" == "xai" ]]; then what=xai; pext=""; filesuffix="_XAI"; fi
 if [[ "$1" == "svn" ]]; then what=svn; pext=" svn"; filesuffix="_SVN"; fi
 if [[ "$1" == "xdos" ]]; then what=xdos; pext=" xdos"; filesuffix="_XDOS"; fi
 if [[ "$1" == "qemu" ]]; then what=qemu; pext=" qemu"; filesuffix="_QEMU"; fi
@@ -69,6 +70,22 @@ elif [[ "$what" == "staging" ]]; then
         echo "DOSBox-Staging commit is $gitcommit"
         export gitcommit
     fi
+elif [[ "$what" == "xai" ]]; then
+    if [ -x /home/jon/src/dosbox-x-ai/src/dosbox-x ]; then
+        emu="/home/jon/src/dosbox-x-ai/src/dosbox-x --debug --showrt --showcycles"
+        gitcommit_sh="/home/jon/src/dosbox-x-ai/git-commit-version.pl"
+    else
+        emu="/usr/src/dosbox-x-ai/src/dosbox-x --debug --showrt --showcycles"
+        gitcommit_sh="/usr/src/dosbox-x-ai/git-commit-version.pl"
+    fi
+    emucap="$emu --conf dosbox-capture.conf"
+
+    if [ -x $gitcommit_sh ]; then
+        x=`dirname $gitcommit_sh`
+        gitcommit=`cd $x && $gitcommit_sh`
+        echo "DOSBox-X commit is $gitcommit"
+        export gitcommit
+    fi
 else
     if [ -x /home/jon/src/dosbox-x/src/dosbox-x ]; then
         emu="/home/jon/src/dosbox-x/src/dosbox-x --debug --showrt --showcycles"
@@ -127,7 +144,7 @@ commit() {
 
     if [ -f "qemu-options.conf" ]; then git add "qemu-options.conf"; fi
 
-    for xxx in _SVN _SVNDOS _SVNBOCHS _QEMU _XDOS; do
+    for xxx in _XAI _SVN _SVNDOS _SVNBOCHS _QEMU _XDOS; do
         if [ -f "__PASS"$xxx"__" ]; then git add "__PASS"$xxx"__"; fi
         if [ -f "__FAIL"$xxx"__" ]; then git add "__FAIL"$xxx"__"; fi
         if [ -f "__NOTES"$xxx"__" ]; then git add "__NOTES"$xxx"__"; fi

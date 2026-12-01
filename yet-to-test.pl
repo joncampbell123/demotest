@@ -8,6 +8,10 @@ if ($ARGV[0] eq "svn") {
     $suffix=".svn";
     $suffic="_SVN";
 }
+elsif ($ARGV[0] eq "xai") {
+    $suffix=".xai";
+    $suffic="_XAI";
+}
 elsif ($ARGV[0] eq "xdos") {
     $suffix=".xdos";
     $suffic="_XDOS";

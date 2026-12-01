@@ -26,6 +26,7 @@ print H "Demoscene testing repository: <a target=\"_blank\" href=\"https://githu
 print H "<br>\n";
 
 print H "DOSBox-X refers to the <a target=\"_blank\" href=\"http://dosbox-x.com/\">DOSBox-X project</a><br>\n";
+print H "DOSBox-X-AI refers to the <a target=\"_blank\" href=\"http://dosbox-x.com/\">DOSBox-X project AI branch</a><br>\n";
 print H "DOSBox-SVN refers to the <a target=\"_blank\" href=\"https://www.dosbox.com/\">DOSBox project</a><br>\n";
 print H "DOSBox-Staging refers to the <a target=\"_blank\" href=\"https://dosbox-staging.github.io/\">DOSBox Staging project</a><br>\n";
 print H "DOSBox-X-DOS refers to the <a target=\"_blank\" href=\"http://dosbox-x.com/\">DOSBox-X project</a> booting an MS-DOS system.<br>\n";
@@ -63,6 +64,7 @@ print H "<table cellpadding=0 cellspacing=0>\n";
 print H "<thead class=\"testing_header\">\n";
 print H "<tr>\n";
 print H "<td style=\"min-width: 6em; text-align: center;\">DOSBox-X</td>";
+print H "<td style=\"min-width: 6em; text-align: center;\">DOSBox-X-AI</td>";
 print H "<td style=\"min-width: 6em; text-align: center;\">DOSBox-SVN</td>";
 print H "<td style=\"min-width: 6em; text-align: center;\">DOSBox-Staging</td>";
 print H "<td style=\"min-width: 6em; text-align: center;\">DOSBox-X-DOS</td>";
@@ -91,7 +93,7 @@ my $tot_bochs = 0,$pass_bochs = 0;
 my $tot_qemu = 0,$pass_qemu = 0;
 
 $count = 0;
-$list = "pick-one.cache  pick-one.staging.cache  pick-one.qemu.cache  pick-one.svnbochs.cache  pick-one.svn.cache  pick-one.svndos.cache  pick-one.xdos.cache";
+$list = "pick-one.cache  pick-one.xai.cache  pick-one.staging.cache  pick-one.qemu.cache  pick-one.svnbochs.cache  pick-one.svn.cache  pick-one.svndos.cache  pick-one.xdos.cache";
 #open(S,"find -type d | sort |") || die;
 open(S,"(find -type d; find -type l; cat $list) | sort | uniq |") || die;
 while ($line = <S>) {
@@ -176,6 +178,65 @@ while ($line = <S>) {
         }
         close(X);
         $notes_dosbox_x = $res;
+    }
+
+    my $pass_dosbox_xai = undef;
+    my $pass_dosbox_xai_rev = undef;
+    my $pass_dosbox_xai_url = undef;
+    my $pass_dosbox_xai_rev_file = undef;
+
+    die unless !defined($pass_dosbox_xai);
+    die unless !defined($pass_dosbox_xai_url);
+    die unless !defined($pass_dosbox_xai_rev);
+    die unless !defined($pass_dosbox_xai_rev_file);
+
+    if ( -f "$line/__PASS_XAI__" ) {
+        $tot_x++;
+        $pass_x++;
+        $pass_dosbox_xai = "PASS";
+        $pass_dosbox_xai_rev_file = "$line/__PASS_XAI__";
+    }
+    if ( -f "$line/__FAIL_XAI__" ) {
+        $tot_x++;
+        $pass_dosbox_xai = "FAIL";
+        $pass_dosbox_xai_rev_file = "$line/__FAIL_XAI__";
+    }
+    if ( -f "$line/__WINDOWS_XAI__" ) {
+        $pass_dosbox_xai = "WINDOWS";
+        $pass_dosbox_xai_rev_file = "$line/__WINDOWS_XAI__";
+    }
+    if (defined($pass_dosbox_xai_rev_file) && -f $pass_dosbox_xai_rev_file ) {
+        open(R,"<",$pass_dosbox_xai_rev_file) || die;
+        # 20180208-004727-cf142387b7108d61666c99f9b8bd7bee5f054284-develop
+        # yyyymmdd-hhmmss-commit-----------------------------------branch
+        $pass_dosbox_xai_rev = <R>;
+        chomp $pass_dosbox_xai_rev;
+        close(R);
+
+        my $x = $pass_dosbox_xai_rev;
+        if ($x =~ s/^\d+-\d+-//) {
+            $x =~ s/\-.*$//g;
+            $pass_dosbox_xai_url = "https://github.com/joncampbell123/dosbox-x/commit/".$x;
+        }
+    }
+
+    my $notes_dosbox_xai = undef;
+    if ( -f "$line/__NOTES__" ) {
+        my $nline="",$pline,$res="",$ncount=0;
+
+        open(X,"<","$line/__NOTES__") || die;
+        while ($nline = <X>) {
+            $pline = $nline;
+            chomp $nline;
+            $nline =~ s/^[ \t]+//;
+            $nline =~ s/[ \t]+$//;
+            next if $nline eq "";
+            $res .= "\n" if $ncount > 0;
+            $res .= "$nline";
+            $ncount++;
+        }
+        close(X);
+        $notes_dosbox_xai = $res;
     }
 
     my $pass_dosbox_svn = undef;
@@ -555,6 +616,7 @@ while ($line = <S>) {
         print H "<thead class=\"testing_header\">\n";
         print H "<tr>\n";
         print H "<td style=\"min-width: 6em; text-align: center;\">DOSBox-X</td>";
+        print H "<td style=\"min-width: 6em; text-align: center;\">DOSBox-X-AI</td>";
         print H "<td style=\"min-width: 6em; text-align: center;\">DOSBox-SVN</td>";
         print H "<td style=\"min-width: 6em; text-align: center;\">DOSBox-Staging</td>";
         print H "<td style=\"min-width: 6em; text-align: center;\">DOSBox-X-DOS</td>";
@@ -576,6 +638,18 @@ while ($line = <S>) {
         }
         else {
             print H "<td class=\"passfail_$pass_dosbox_x\">$pass_dosbox_x</td>";
+        }
+    }
+    else {
+        print H "<td class=\"passfail_NA\">untested</td>";
+    }
+
+    if (defined($pass_dosbox_xai)) {
+        if (defined($pass_dosbox_xai_url) && $pass_dosbox_xai_url ne "") {
+            print H "<td class=\"passfail_$pass_dosbox_xai\"><a target=\"_blank\" href=\"$pass_dosbox_xai_url\">$pass_dosbox_xai</a></td>";
+        }
+        else {
+            print H "<td class=\"passfail_$pass_dosbox_xai\">$pass_dosbox_xai</td>";
         }
     }
     else {
