@@ -221,10 +221,10 @@ while ($line = <S>) {
     }
 
     my $notes_dosbox_xai = undef;
-    if ( -f "$line/__NOTES__" ) {
+    if ( -f "$line/__NOTES_XAI__" ) {
         my $nline="",$pline,$res="",$ncount=0;
 
-        open(X,"<","$line/__NOTES__") || die;
+        open(X,"<","$line/__NOTES_XAI__") || die;
         while ($nline = <X>) {
             $pline = $nline;
             chomp $nline;
@@ -754,6 +754,17 @@ while ($line = <S>) {
         }
     }
 
+    if ($comb ne "NO" && defined($notes_dosbox_xai) && $notes_dosbox_xai ne "") {
+        if ($comb eq "" || $combnotes eq $notes_dosbox_xai) {
+            $comb .= " &amp; " if $comb ne "";
+            $comb .= "DOSBox-X-AI";
+            $combnotes = $notes_dosbox_xai;
+        }
+        else {
+            $comb = "NO";
+        }
+    }
+
     if ($comb ne "NO" && defined($notes_dosbox_svn) && $notes_dosbox_svn ne "") {
         if ($comb eq "" || $combnotes eq $notes_dosbox_svn) {
             $comb .= " &amp; " if $comb ne "";
@@ -824,6 +835,11 @@ while ($line = <S>) {
         if (defined($notes_dosbox_x) && $notes_dosbox_x ne "") {
             $more .= "<br>";
             $more .= "DOSBox-X NOTES: <pre>$notes_dosbox_x</pre>";
+        }
+
+        if (defined($notes_dosbox_xai) && $notes_dosbox_xai ne "") {
+            $more .= "<br>";
+            $more .= "DOSBox-X-AI NOTES: <pre>$notes_dosbox_xai</pre>";
         }
 
         if (defined($notes_dosbox_svn) && $notes_dosbox_svn ne "") {
