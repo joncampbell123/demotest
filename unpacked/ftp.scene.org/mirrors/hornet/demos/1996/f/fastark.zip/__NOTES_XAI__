@@ -1,0 +1,2 @@
+Why the demo failed the test:
+- Demo will glitch and crash with Sound Blaster output. SB16 output requires you to manually adjust the DMA to the 16-bit channel. It will only run all the way through with GUS or no sound.
