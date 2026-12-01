@@ -3,3 +3,15 @@ Why the demo failed the test:
 Real hardware test:
 - Toshiba Laptop, 1997, Pentium, MS-DOS 6.22: Crashed to DOS with an exception immediately
 - COMP-Old486y91, GUS, PAS: Runs normally, does not crash (Something to do with 486SX/33MHz?). No sound. Exits to DOS normally.
+Analysis (DOSBox-X-AI, 2026-12-01): program bug, not an emulator fault
+- About 35 s in, the 32-bit renderer divides by zero at code32 offset 4C06h (idiv ebx, EBX=0).
+- The divisor is distance-6000. Inputs at the fault: (245760-232316)*8192/7760 = 14192,
+  14192-8192 = 6000, so the divisor is exactly 0. The program has no check for it.
+  The arithmetic leading up to it was verified by hand; the CPU core raises #DE correctly.
+- Same instruction at the same point in the timeline (34.9-35.4 s) at cycles 8000, 15000,
+  25000 and 60000: the camera path follows the timeline, not CPU speed.
+- Afterwards the demo's own (Tran PMODE) exception handler shows a red/green register dump,
+  returns to real mode and loops on "lock inc si" (F0 46), which raises #UD every time:
+  that is why it looks frozen and ignores the keyboard.
+- The 486SX/33 that ran it to the end probably never rendered the exact frame where the
+  distance equals 6000.
